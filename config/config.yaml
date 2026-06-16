@@ -1,0 +1,12 @@
+# hermes-agent 로컬 연결 설정 (~/.hermes/config.yaml 로 배치됨)
+# __MODEL__ / __BASE_URL__ 은 30-hermes-agent.sh 가 설치 시 치환한다.
+# 수동 편집해도 무방 — provider=custom + OpenAI 호환 endpoint 면 어떤 로컬 백엔드든 동작.
+model:
+  default: "__MODEL__"          # 예: glm5-agent (64K 파생 모델)
+  provider: "custom"            # OpenAI 호환 커스텀 endpoint
+  base_url: "__BASE_URL__"      # 예: http://localhost:11434/v1 (Ollama)
+  # api_key 불필요 (로컬 Ollama 는 no-key)
+
+# 에이전트가 긴 도구체인에서 멈추지 않게 타임아웃 여유 (CPU 추론 대비)
+runtime:
+  api_timeout: 1800             # 초. GPU 충분하면 줄여도 됨

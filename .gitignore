@@ -1,0 +1,6 @@
+.agent-model
+*.bak
+*.bak.*
+*.log
+__pycache__/
+.DS_Store
