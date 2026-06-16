@@ -44,4 +44,6 @@ arch() { uname -m; }   # x86_64 / aarch64
 : "${GLM_CTX:=65536}"                  # 에이전트용 컨텍스트 (64K). 메모리 부족 시 32768 권장
 : "${OLLAMA_HOST_URL:=http://localhost:11434}"
 : "${HERMES_INSTALL_URL:=https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.sh}"
-export GLM_MODEL GLM_CTX OLLAMA_HOST_URL HERMES_INSTALL_URL
+# 제한망(사내) 우회용 — offline 스크립트가 참조. HF_ENDPOINT 설정 시 HF 미러로 라우팅.
+: "${HF_ENDPOINT:=}"                    # 예: https://hf-mirror.com (비우면 공식 huggingface.co)
+export GLM_MODEL GLM_CTX OLLAMA_HOST_URL HERMES_INSTALL_URL HF_ENDPOINT

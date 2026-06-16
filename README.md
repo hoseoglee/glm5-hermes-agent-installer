@@ -63,6 +63,47 @@ ollama run glm5            # 태그/가용성 확인
 # 또는 https://ollama.com/library/glm5
 ```
 
+## 🔒 제한망(사내) 설치 — 공식 경로가 막힌 경우
+
+GLM-5 는 오픈웨이트(MIT)지만, 사내 프록시가 `ollama.com` / `huggingface.co` 를 막으면 `ollama pull` 이 실패합니다. 정당한 우회 경로:
+
+> ⚠️ 차단이 회사 보안정책이면 **오프라인 반입** 또는 **IT 승인 프록시** 처럼 정책에 부합하는 방법을 우선하세요. 모델 자체는 오픈소스라 무방하나 사내망 정책은 별개입니다.
+
+**경로 A — 오프라인 반입 (권장·정책 친화적)**
+```bash
+# [차단 없는 호스트(집 등)에서]
+bash scripts/offline/fetch-model.sh                 # 기본 unsloth/GLM-5-GGUF 2-bit
+#   옵션: HF_REPO / QUANT / OUT / HF_ENDPOINT 환경변수로 조정
+(cd GLM-5-GGUF && sha256sum *.gguf > SHA256SUMS)     # 무결성 체크섬
+
+# → 외장하드/승인 전송채널로 GLM-5-GGUF 디렉토리를 사내로 이동
+
+# [사내 호스트에서] 인터넷 없이 Ollama 에 적재
+bash scripts/offline/import-gguf.sh ./GLM-5-GGUF/<...-00001-of-0000X.gguf> glm5-agent
+bash scripts/30-hermes-agent.sh                      # 이 모델로 hermes 연결
+```
+
+**경로 B — HF 미러 엔드포인트** (HF 만 막히고 미러는 열린 경우)
+```bash
+HF_ENDPOINT=https://hf-mirror.com bash scripts/offline/fetch-model.sh
+```
+
+**경로 C — 사내 승인 프록시**
+```bash
+export HTTPS_PROXY=http://<사내프록시>:<포트>
+bash scripts/offline/fetch-model.sh
+```
+
+**경로 D — ModelScope** (GLM=Zhipu라 ZhipuAI 원본 가중치 호스팅; HF 대안)
+```bash
+pip install modelscope
+modelscope download --model ZhipuAI/GLM-5 --local_dir ./GLM-5
+# ModelScope 는 원본 safetensors 위주 → GGUF 는 llama.cpp 로 직접 변환 필요
+```
+
+> GGUF 양자화 배포처: [`unsloth/GLM-5-GGUF`](https://huggingface.co/unsloth/GLM-5-GGUF) · [`ubergarm/GLM-5-GGUF`](https://huggingface.co/ubergarm/GLM-5-GGUF). quant 가이드: [Unsloth GLM-5 문서](https://unsloth.ai/docs/models/tutorials/glm-5).
+> 완전 오프라인이면 **Ollama 런타임 바이너리**도 같이 반입해야 합니다([Ollama 오프라인 설치](https://docs.ollama.com/import)).
+
 ## 제거
 
 ```bash

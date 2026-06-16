@@ -17,7 +17,11 @@ log "GLM-5 모델 pull: '$GLM_MODEL'  (대형 모델이면 수십 분 + 대용�
 warn "GLM-5 는 744B(MoE) 거대 모델 계열입니다. 풀모델은 고사양 필요 — 8GB GPU/일반 PC면"
 warn "  GLM_MODEL 을 경량/양자화 변형으로 오버라이드하세요 (README '모델 선택' 표 참고)."
 if ! ollama pull "$GLM_MODEL"; then
-  die "모델 pull 실패: '$GLM_MODEL'. 태그 확인: 'ollama run glm5' 또는 https://ollama.com/library/glm5"
+  warn "모델 pull 실패: '$GLM_MODEL'."
+  warn "공식 레지스트리가 차단된 제한망이면 오프라인 반입 경로를 쓰세요:"
+  warn "  1) 차단 없는 호스트: bash scripts/offline/fetch-model.sh   (HF_ENDPOINT 미러 지원)"
+  warn "  2) 사내 호스트:     bash scripts/offline/import-gguf.sh <gguf>"
+  die "태그 확인: 'ollama run glm5' / https://ollama.com/library/glm5 — 또는 위 오프라인 경로"
 fi
 ok "모델 pull 완료: $GLM_MODEL"
 
